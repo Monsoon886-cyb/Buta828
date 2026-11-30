@@ -17,7 +17,7 @@
         </p>
         <div class="hero-actions">
             <a href="{{ url_for('register') }}" class="btn-primary">Create free account</a>
-            <a href="#" class="btn-primary">See how it works</a>
+            <a href="#" class="btn-primary" id="video-open" aria-haspopup="dialog">See how it works</a>
         </div>
     </div>
     <div class="hero-visual">
@@ -96,4 +96,53 @@
     </div>
 </section>
 
+<!-- Placeholder video: replace the ID at the end of data-video-src (keep the /embed/ format) -->
+<dialog class="video-modal" id="video-modal" aria-label="How Spendly works"
+        data-video-src="https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ">
+    <div class="video-modal-content">
+        <button type="button" class="video-modal-close" id="video-close" aria-label="Close video">&times;</button>
+        <div class="video-modal-frame" id="video-frame"></div>
+    </div>
+</dialog>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    var modal = document.getElementById('video-modal');
+    var frame = document.getElementById('video-frame');
+
+    document.getElementById('video-open').addEventListener('click', function (event) {
+        event.preventDefault();
+
+        // The player is created on open, so nothing loads from YouTube until then
+        var player = document.createElement('iframe');
+        player.src = modal.dataset.videoSrc;
+        player.title = 'How Spendly works';
+        player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        player.allowFullscreen = true;
+        player.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.replaceChildren(player);
+
+        modal.showModal();
+    });
+
+    function closeModal() {
+        // Removing the player stops the video
+        frame.replaceChildren();
+        modal.close();
+    }
+
+    document.getElementById('video-close').addEventListener('click', closeModal);
+
+    // A click whose target is the dialog itself landed on the backdrop
+    modal.addEventListener('click', function (event) {
+        if (event.target === modal) closeModal();
+    });
+
+    // The Escape key closes a dialog natively, so stop the video then too
+    modal.addEventListener('cancel', closeModal);
+})();
+</script>
 {% endblock %}
